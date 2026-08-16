@@ -1,0 +1,78 @@
+st1=0, last2=0, last3=0, lastInc=0;
+
+var sym = { rub:'₽', usd:'$', eur:'€' };
+var rate = { rub:1, usd:0.012, eur:0.011 };
+
+function fmt(v) {
+    var r = rate[cur] || 1;
+    var s = sym[cur] || '₽';
+    var x = v * r;
+    if (cur == 'rub') return Math.round(x) + ' ' + s;
+    return x.toFixed(2) + ' ' + s;
+}
+
+function show(a, b, c, inc) {
+    last1 = a; last2 = b; last3 = c; lastInc = inc;
+    res.classList.remove('hid');
+    r1.textContent = fmt(a);
+    r2.textContent = Math.round(b) + ' шт';
+    r3.textContent = fmt(c);
+    var max = inc * 0.3 || 1;
+    var p = Math.min((c / max) * 100, 100);
+    gf.style.width = p + '%';
+}
+
+function calcIt() {
+    var inc = parseFloat(income.value) || 0;
+    var d = parseInt(days.value) || 1;
+    var h = parseInt(hours.value) || 1;
+    var t = parseInt(tax.value) || 0;
+    var p = parseFloat(proj.value) || 1;
+    if (inc <= 0 || p <= 0) { alert('Введи доход и часы на проект > 0'); return; }
+    var total = d * h * 4.3;
+    if (total <= 0) return;
+    var perHour = (inc / total) * (1 + t / 100);
+    var projCount = inc / (perHour * p);
+    var minPrice = perHour * p;
+    show(perHour, projCount, minPrice, inc);
+}
+
+// ползунки
+days.oninput = function() { dL.textContent = days.value; };
+hours.oninput = function() { hL.textContent = hours.value; };
+tax.oninput = function() { tL.textContent = tax.value; };
+
+// кнопка
+calc.onclick = calcIt;
+
+// валюта
+for (var i=0; i<currBtns.length; i++) {
+    currBtns[i].onclick = function() {
+        for (var j=0; j<currBtns.length; j++) currBtns[j].classList.remove('on');
+        this.classList.add('on');
+        cur = this.getAttribute('data-c');
+        if (!res.classList.contains('hid')) show(last1, last2, last3, lastInc);
+    };
+}
+
+// автозапуск
+window.onload = function() {
+    dL.textContent = days.value;
+    hL.textContent = hours.value;
+    tL.textContent = tax.value;
+    calcIt();
+};
+
+// живой пересчёт
+days.oninput = function() { dL.textContent = days.value; if (!res.classList.contains('hid')) calcIt(); };
+hours.oninput = function() { hL.textContent = hours.value; if (!res.classList.contains('hid')) calcIt(); };
+tax.oninput = function() { tL.textContent = tax.value; if (!res.classList.contains('hid')) calcIt(); };
+income.oninput = function() { if (!res.classList.contains('hid')) calcIt(); };
+proj.oninput = function() { if (!res.classList.contains('hid')) calcIt(); };
+</script>
+
+</body>
+</html>
+
+
+
